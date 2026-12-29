@@ -67,8 +67,14 @@ case "$TARGET_OS" in
           ;;
       esac
 
-      [ -d "$MUSL_VERSION" ] || curl -sfL "$MUSL_URL/$MUSL_VERSION.tgz" | tar xz
-      echo "$PWD/$MUSL_VERSION/bin" >> "$PATH_FILE"
+      MUSL_DIR="musl/$TARGET_CPU"
+      if [[ ! -d "$MUSL_DIR" ]]; then
+        MUSL_TARBALL="/tmp/$MUSL_VERSION.tgz"
+        wget -q "$MUSL_URL/$MUSL_VERSION.tgz" -O "$MUSL_TARBALL"
+        tar xzf "$MUSL_TARBALL" --transform "s,$MUSL_VERSION/,$MUSL_DIR/,"
+        rm "$MUSL_TARBALL"
+      fi
+      echo "$PWD/$MUSL_DIR/bin" >> "$PATH_FILE"
 
       sudo apt-get install -y $PACKAGES
 
